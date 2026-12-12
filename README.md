@@ -7,7 +7,8 @@ mood, and does things on your phone for you.
 ## What you can say
 
 - "Check my emails" / "Any emails from Amazon this week?"
-- "What's on my calendar tomorrow?"
+- "What's on my calendar tomorrow?" / "Add dentist Tuesday at 3pm, remind me an hour before"
+- "Add buy milk to my to-do list" / "What's on my list?" / "Mark buy milk done"
 - "Wake me up at 7:30" / "Set a timer for 10 minutes"
 - "Call Mom" / "Text Ali that I'm running 10 minutes late"
 - "Open WhatsApp" / "Play some jazz" / "Take me to the nearest pharmacy"
@@ -71,26 +72,44 @@ In settings:
 - **Choose default assistant → AI Buddy**: holding the power or home button opens Buddy
   already listening.
 
-## 4. Connect Gmail (optional, one-time, ~10 minutes)
+## 4. Connect Google: Calendar, to-do list and Gmail (optional, one-time, ~15 minutes)
 
-Google requires every app that reads Gmail to be registered. You do this once in your own
-free Google Cloud account; nothing is shared with anyone else.
+With Google connected, Buddy can:
+- add, move, read and (after asking) delete events in Google Calendar, with reminders
+  ("remind me Friday at 3 to call Ali")
+- keep a to-do list in Google Tasks, which shows up in Google Calendar ("add buy milk to my
+  list", "what's on my to-do list?", "mark buy milk done")
+- read your Gmail ("any emails from Amazon this week?"). It can never send or delete email.
 
+Google requires every app that uses these to be registered once in your own free Google
+Cloud account. Nothing is shared with anyone else.
+
+**A. Google Cloud (in the browser on your PC)**
 1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create a project
    (any name, e.g. "AI Buddy").
-2. **APIs & Services → Library**: search **Gmail API** and click **Enable**.
-3. **APIs & Services → OAuth consent screen** (also called Google Auth Platform):
-   choose **External**, fill in the app name and your email, and under **Audience → Test
-   users** add your own Gmail address. Leave it in Testing mode.
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
-   - Application type: **Android**
-   - Package name: `com.aibuddy.assistant`
-   - SHA-1 certificate fingerprint:
-     `E9:28:5F:4D:A8:CD:ED:84:21:52:D6:6B:E6:40:23:77:77:C6:61:74`
-5. Back in the app: gear → **Connect Gmail**, pick your account, and allow read access.
-   Google may say the app isn't verified; tap **Continue** (it's your own app).
+2. **APIs & Services → Library**: search for and **Enable** each of **Google Calendar API**,
+   **Google Tasks API** and **Gmail API**.
+3. **Google Auth Platform → Branding** (or **OAuth consent screen**): app name "AI Buddy", your
+   email as support and developer contact. Audience: **External**.
+4. **Audience**: click **Publish app** so the status is **In production**. If you skip this,
+   Google signs Buddy out every 7 days. It stays unverified, which is fine for personal use.
+5. **Clients → Create client**: type **Desktop app**, name "AI Buddy PC". Click
+   **Download JSON** and save it as `client_secret.json` in your `platform-tools` folder.
 
-Buddy only gets read-only access: it can't send, delete or change emails.
+**B. Sign in and send it to the watch (PowerShell, in the `platform-tools` folder)**
+1. Download `google_signin.ps1` from the newest release into the same folder.
+2. Make sure the watch is connected (`.\adb devices`; reconnect with `.\adb connect` if needed).
+3. Run:
+   `powershell -ExecutionPolicy Bypass -File .\google_signin.ps1 -ClientSecretFile .\client_secret.json`
+   If several devices are connected, add `-Serial <id from adb devices>`.
+4. Your browser opens. Choose your Google account. On "Google hasn't verified this app", click
+   **Advanced → Go to AI Buddy**, tick all the boxes and click **Continue**.
+5. The watch shows "Google connected!".
+
+On the phone app you can instead tap **Connect Google** in settings. That needs an extra
+Android OAuth client with package `com.aibuddy.assistant` and SHA-1
+`E9:28:5F:4D:A8:CD:ED:84:21:52:D6:6B:E6:40:23:77:77:C6:61:74`. The PC sign-in above works
+for the phone too: connect the phone with adb and run the same script.
 
 ## 5. AI Buddy on your Galaxy Watch (optional)
 
@@ -122,7 +141,7 @@ Wi-Fi. It takes about 15 minutes the first time.
    `adb connect 192.168.1.23:37000`
 5. Install: `adb install AI-Buddy-Watch.apk`
 6. Give it your Claude API key (no typing on the tiny keyboard):
-   `adb shell am start -n com.aibuddy.assistant/com.aibuddy.assistant.wear.KeySetupActivity --es api_key "sk-ant-YOUR-KEY"`
+   `adb shell am start -n com.aibuddy.assistant/com.aibuddy.assistant.KeySetupActivity --es api_key "sk-ant-YOUR-KEY"`
    The watch shows "Buddy is ready!".
 7. Open **AI Buddy** from the watch's app list, tap Buddy and allow the microphone.
 
@@ -133,7 +152,7 @@ Tip: to open Buddy with a button, go to **Settings → Advanced features → Cus
 keys** on the watch and set **Double press** of the Home key to open AI Buddy.
 
 On the watch Buddy can answer questions, search the web, set alarms and timers, open apps
-and make calls. Gmail isn't available on the watch yet.
+and make calls. With Google connected (section 4) it also manages your calendar, to-do list and Gmail.
 
 ---
 

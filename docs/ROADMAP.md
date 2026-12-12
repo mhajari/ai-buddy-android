@@ -11,7 +11,7 @@ Tracking issue: #1. Each item links to its GitHub issue.
 
 ## v1.2: smarter and more useful
 - [x] Answer quality setting, Best by default (#12)
-- [ ] Google Calendar events and Google Tasks to-do list (#13)
+- [x] Google Calendar events and Google Tasks to-do list (#13)
 
 ## Next
 - [ ] Wake word ("Hey Buddy") for fully hands-free use (#4)
