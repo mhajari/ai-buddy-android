@@ -104,8 +104,12 @@ jobs:
               for i in \$(seq 1 90); do sleep 2; xwininfo -root -tree | grep -q 'AI Buddy' && break; done
               sleep 8
               import -window root shots/$1.png
-              pkill -f com.aibuddy.desktop.MainKt || true
+              pkill -f 'aibuddy[.]desktop[.]MainKt' || true
+              wait || true
             "
+            # Small copy in the log too, for reviewers who can't download artifacts
+            convert shots/$1.png -trim -resize 640x640 -quality 80 shots/$1-small.jpg || true
+            echo "=== SHOT $1 ==="; base64 -w0 shots/$1-small.jpg || true; echo; echo "=== END $1 ==="
           }
           printf 'api_key=sk-ant-demo\n' > "$RUNNER_TEMP/with-key.properties"
           snap first-start "$RUNNER_TEMP/none.properties" ""
