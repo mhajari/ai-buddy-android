@@ -2,7 +2,8 @@
 
 An Android app that turns your phone into a voice assistant: a black screen with a cute
 3D-looking character in the middle. Tap it, talk, and it answers out loud with a matching
-mood, and does things on your phone for you.
+mood, and does things on your phone for you. Also on your Galaxy Watch and your
+Windows PC (see [section 6](#6-ai-buddy-on-your-windows-pc-optional)).
 
 ## What you can say
 
@@ -156,10 +157,47 @@ and make calls. With Google connected (section 4) it also manages your calendar,
 
 ---
 
+## 6. AI Buddy on your Windows PC (optional)
+
+The same Buddy, in a window on your Windows 10 or 11 PC: click it (or press **Space**) and
+talk, or type in the box at the bottom. It answers out loud and can open programs and
+websites, set timers, open email drafts, show maps, play music, search the web, and use
+your Google Calendar, to-do list and Gmail.
+
+**Install**
+1. On your PC, open the newest release on GitHub and download **AI-Buddy-Setup.msi**.
+2. Double-click it. It installs for your user only (no admin password) and adds **AI Buddy**
+   to the Start menu and the desktop. If Windows SmartScreen says "Windows protected your
+   PC", click **More info → Run anyway** (the app isn't signed with a paid certificate).
+   No installing allowed? Download **AI-Buddy-Windows-portable.zip** instead, unzip it and
+   run `AI Buddy.exe`.
+3. Start AI Buddy. Settings open the first time: paste your Claude API key and click **Save**.
+   Updates: install the newer .msi over the old one; your settings stay.
+
+**Talking to Buddy**
+- Click Buddy or press **Space** to talk; click again to stop. **Esc** stops anything.
+- Speech uses Windows' built-in speech recognition and voices. If Buddy can't hear you,
+  check **Settings → Privacy & security → Microphone** and that a speech language is
+  installed (**Settings → Time & language → Speech**).
+- Typing always works. On Windows 11 you can also press **Win+H** in the type box to use
+  Windows voice typing, which is often more accurate.
+- Settings (the gear): answer quality, model, speech language, speak replies, hands-free,
+  keep on top.
+
+**Google on the PC (optional)**
+Use the same Google Cloud "Desktop app" client from section 4 A (no ADB needed): in Buddy's
+settings click **Choose client_secret.json…**, optionally type the Google account to use, and
+click **Connect Google**. Your browser opens; sign in and allow access as in section 4 B, step 4.
+
+Your API key and Google sign-in are saved only on your PC, in
+`%APPDATA%\AI Buddy\settings.properties`.
+
 ## For developers
 
 - Kotlin + Jetpack Compose. Modules: `core` (shared library), `app` (phone, minSdk 26),
-  `wear` (Wear OS watch, minSdk 30).
+  `wear` (Wear OS watch, minSdk 30). The Windows app is in `desktop/`, a separate Gradle
+  build (Compose Multiplatform for desktop) that compiles core's `brain/` and
+  `ui/BuddyCharacter.kt` straight from `core/src`, so keep those two free of Android APIs.
 - `BuddySession.kt` (core): the listen, think and speak loop and the character state,
   shared by the phone and watch screens.
 - `brain/AssistantBrain.kt`: Claude (official `anthropic-java` SDK) with a manual tool
@@ -170,6 +208,12 @@ and make calls. With Google connected (section 4) it also manages your calendar,
 - `ui/BuddyCharacter.kt`: the procedural character and its animations.
 - `voice/Voice.kt`: Android `SpeechRecognizer` and `TextToSpeech`.
 - Build locally: open in Android Studio, or `./gradlew assembleRelease`.
-- CI (`.github/workflows/build.yml`) signs with the key in the `KEYSTORE_BASE64` and
+- Desktop: `./gradlew -p desktop run` to try it, `./gradlew -p desktop test`, and
+  `./gradlew -p desktop packageMsi` (on Windows) for the installer. Voice is a pair of small
+  PowerShell scripts (`desktop/src/main/resources/listen.ps1`, `speak.ps1`) using
+  System.Speech; PC actions are in `desktop/.../PcTools.kt`.
+- CI (`.github/workflows/build.yml`) builds the phone and watch APKs on Linux and the
+  Windows installer on Windows, takes screenshots of the desktop app, and publishes one
+  release per push to `main`. It signs the APKs with the key in the `KEYSTORE_BASE64` and
   `KEYSTORE_PASSWORD` secrets, so updates install over the old version and the Gmail SHA-1
   above stays valid.

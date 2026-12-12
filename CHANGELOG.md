@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3 (unreleased)
+
+### Added
+- Windows desktop app (`AI-Buddy-Setup.msi`, plus a portable zip): the same character,
+  Claude brain and moods in a window on the PC. Talk by clicking Buddy or pressing Space
+  (Windows speech recognition and voices), or type in the box (#16)
+- PC actions: open programs and websites, timers, email drafts, maps, music, plus Google
+  Calendar, to-do list and Gmail with Connect Google built into the app (#16)
+- CI builds the Windows installer and screenshots of the desktop app, and publishes it in the
+  same release as the APKs (#16)
+
+### Changed
+- The character's floating "z" and "?" letters are drawn with Compose text so the character
+  code is shared with the desktop app (no visible change on phone or watch) (#16)
+
 ## 1.2 (unreleased)
 
 ### Added

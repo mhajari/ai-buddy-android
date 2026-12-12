@@ -13,6 +13,9 @@ Tracking issue: #1. Each item links to its GitHub issue.
 - [x] Answer quality setting, Best by default (#12)
 - [x] Google Calendar events and Google Tasks to-do list (#13)
 
+## v1.3: on the PC
+- [x] Windows desktop app (#16)
+
 ## Next
 - [ ] Wake word ("Hey Buddy") for fully hands-free use (#4)
 - [ ] Read notifications and messages aloud (#5)
