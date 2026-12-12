@@ -21,6 +21,25 @@ import kotlinx.coroutines.withContext
 /** The character's mood, chosen by Claude for each reply. */
 enum class Mood { NEUTRAL, HAPPY, EXCITED, SAD, SURPRISED, LOVE, CONFUSED, SLEEPY }
 
+/**
+ * How hard Claude thinks before answering. Higher quality is smarter but slower and costs more.
+ */
+enum class Quality(val id: String, val effort: OutputConfig.Effort, val maxTokens: Long, val promptSuffix: String) {
+    QUICK("quick", OutputConfig.Effort.LOW, 4096L, ""),
+    BALANCED("balanced", OutputConfig.Effort.MEDIUM, 8192L, ""),
+    BEST(
+        "best", OutputConfig.Effort.HIGH, 16000L,
+        "\n\nThe user wants the best possible answer every time. Think the question through, " +
+            "check current or uncertain facts with web search before answering, and when there " +
+            "are several options, recommend the best one and say why in a sentence. Still keep " +
+            "the spoken reply short.",
+    );
+
+    companion object {
+        fun from(id: String?): Quality = entries.firstOrNull { it.id == id?.trim()?.lowercase() } ?: BEST
+    }
+}
+
 /** Describes one phone action Claude can call. */
 data class ToolSpec(
     val name: String,
@@ -48,6 +67,8 @@ class AssistantBrain(
     private val apiKeyProvider: () -> String?,
     private val modelProvider: () -> String,
     private val executor: ToolExecutor,
+    /** "quick", "balanced" or "best" (see [Quality]). */
+    private val qualityProvider: () -> String = { Quality.BEST.id },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val history = mutableListOf<MessageParam>()
@@ -82,12 +103,13 @@ class AssistantBrain(
 
         try {
             repeat(MAX_STEPS) {
+                val quality = Quality.from(qualityProvider())
                 val params = MessageCreateParams.builder()
                     .model(modelProvider())
-                    .maxTokens(4096L)
-                    .system(SYSTEM_PROMPT)
+                    .maxTokens(quality.maxTokens)
+                    .system(SYSTEM_PROMPT + quality.promptSuffix)
                     .cacheControl(CacheControlEphemeral.builder().build())
-                    .outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
+                    .outputConfig(OutputConfig.builder().effort(quality.effort).build())
                     .messages(synchronized(history) { history.toList() })
                     .addTool(WebSearchTool20260318.builder().maxUses(3L).build())
                     .apply { toolDefinitions.forEach { addTool(it) } }
