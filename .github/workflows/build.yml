@@ -58,6 +58,7 @@ jobs:
           files: |
             AI-Buddy.apk
             AI-Buddy-Watch.apk
+            tools/google_signin.ps1
           make_latest: true
           body: |
             AI-Buddy.apk is the phone app: open it on your Android phone to install or update.
