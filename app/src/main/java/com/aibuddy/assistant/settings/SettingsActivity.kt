@@ -104,6 +104,7 @@ class SettingsActivity : ComponentActivity() {
     private fun SettingsScreen() {
         var key by remember { mutableStateOf(prefs.apiKey.orEmpty()) }
         var model by remember { mutableStateOf(prefs.model) }
+        var quality by remember { mutableStateOf(prefs.quality) }
         var language by remember { mutableStateOf(prefs.language) }
         var handsFree by remember { mutableStateOf(prefs.handsFree) }
 
@@ -136,6 +137,14 @@ class SettingsActivity : ComponentActivity() {
             Prefs.MODELS.forEach { (id, label) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = model == id, onClick = { model = id; prefs.model = id })
+                    Text(label, color = Color.White)
+                }
+            }
+
+            Section("Answer quality")
+            Prefs.QUALITIES.forEach { (id, label) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = quality == id, onClick = { quality = id; prefs.quality = id })
                     Text(label, color = Color.White)
                 }
             }

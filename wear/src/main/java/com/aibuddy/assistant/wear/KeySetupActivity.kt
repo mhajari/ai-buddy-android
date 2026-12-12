@@ -17,6 +17,7 @@ class KeySetupActivity : Activity() {
         intent.getStringExtra("api_key")?.takeIf { it.isNotBlank() }?.let { prefs.apiKey = it }
         intent.getStringExtra("model")?.takeIf { it.isNotBlank() }?.let { prefs.model = it }
         intent.getStringExtra("language")?.let { prefs.language = it }
+        intent.getStringExtra("quality")?.takeIf { it.isNotBlank() }?.let { prefs.quality = it.lowercase() }
         Toast.makeText(
             this,
             if (prefs.apiKey.isNullOrBlank()) "No API key given" else "Buddy is ready!",

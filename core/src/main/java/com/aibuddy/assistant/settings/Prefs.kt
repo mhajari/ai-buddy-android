@@ -28,6 +28,11 @@ class Prefs(context: Context) {
         get() = prefs.getString("model", DEFAULT_MODEL) ?: DEFAULT_MODEL
         set(value) = prefs.edit().putString("model", value).apply()
 
+    /** Answer quality: "quick", "balanced" or "best" (default). */
+    var quality: String
+        get() = prefs.getString("quality", "best") ?: "best"
+        set(value) = prefs.edit().putString("quality", value).apply()
+
     /** Listen again automatically after Buddy finishes speaking. */
     var handsFree: Boolean
         get() = prefs.getBoolean("hands_free", true)
@@ -48,6 +53,11 @@ class Prefs(context: Context) {
 
     companion object {
         const val DEFAULT_MODEL = "claude-opus-5-5"
+        val QUALITIES = listOf(
+            "best" to "Best: thinks hard, checks the web (slower)",
+            "balanced" to "Balanced",
+            "quick" to "Quick: fastest, for simple things",
+        )
         val MODELS = listOf(
             "claude-opus-5-5" to "Claude Opus 5.5 (smartest)",
             "claude-sonnet-5-5" to "Claude Sonnet 5.5 (faster, cheaper)",

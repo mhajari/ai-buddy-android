@@ -46,6 +46,7 @@ class WearSettingsActivity : ComponentActivity() {
     private fun Settings(prefs: Prefs) {
         var key by remember { mutableStateOf(prefs.apiKey.orEmpty()) }
         var model by remember { mutableStateOf(prefs.model) }
+        var quality by remember { mutableStateOf(prefs.quality) }
         var handsFree by remember { mutableStateOf(prefs.handsFree) }
         val accent = Color(0xFF6FD3FF)
 
@@ -75,6 +76,17 @@ class WearSettingsActivity : ComponentActivity() {
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
             )
+            Text("Answer quality", color = accent, fontSize = 13.sp)
+            Prefs.QUALITIES.forEach { (id, label) ->
+                Button(
+                    onClick = { quality = id; prefs.quality = id },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (quality == id) accent else Color(0xFF222838),
+                        contentColor = if (quality == id) Color.Black else Color.White,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(label.substringBefore(":"), fontSize = 12.sp) }
+            }
             Text("Brain", color = accent, fontSize = 13.sp)
             Prefs.MODELS.forEach { (id, label) ->
                 Button(

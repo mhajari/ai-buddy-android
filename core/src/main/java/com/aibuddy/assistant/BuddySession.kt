@@ -47,7 +47,7 @@ class BuddySession(
     var said by mutableStateOf("Hi! Tap me and talk.")
 
     private val brain = AssistantBrain(
-        { prefs.apiKey }, { prefs.model }, PhoneTools(activity, requestPermission),
+        { prefs.apiKey }, { prefs.model }, PhoneTools(activity, requestPermission), { prefs.quality },
     )
     private var thinkingJob: Job? = null
     private var moodResetJob: Job? = null
