@@ -6,6 +6,9 @@ Tracking issue: #1. Each item links to its GitHub issue.
 - [x] Voice assistant app with animated emotional character (#2)
 - [x] Signed APK built and released automatically by GitHub Actions (#3)
 
+## v1.1: on the wrist
+- [x] Standalone Wear OS watch app for Galaxy Watch (#10)
+
 ## Next
 - [ ] Wake word ("Hey Buddy") for fully hands-free use (#4)
 - [ ] Read notifications and messages aloud (#5)

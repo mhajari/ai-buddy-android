@@ -38,13 +38,16 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+          ./gradlew --no-daemon testReleaseUnitTest :app:assembleRelease :wear:assembleRelease
           cp app/build/outputs/apk/release/app-release.apk AI-Buddy.apk
+          cp wear/build/outputs/apk/release/wear-release.apk AI-Buddy-Watch.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AI-Buddy-apk
-          path: AI-Buddy.apk
+          name: AI-Buddy-apks
+          path: |
+            AI-Buddy.apk
+            AI-Buddy-Watch.apk
 
       - name: Publish as a release (easy download on the phone)
         if: github.event_name != 'pull_request'
@@ -52,6 +55,10 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: AI Buddy build ${{ github.run_number }}
-          files: AI-Buddy.apk
+          files: |
+            AI-Buddy.apk
+            AI-Buddy-Watch.apk
           make_latest: true
-          body: Download AI-Buddy.apk below and open it on your Android phone to install or update.
+          body: |
+            AI-Buddy.apk is the phone app: open it on your Android phone to install or update.
+            AI-Buddy-Watch.apk is the Galaxy Watch / Wear OS app: install it from a computer, see the README.
