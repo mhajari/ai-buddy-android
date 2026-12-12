@@ -125,7 +125,7 @@ To update later, repeat steps 4 and 5 with the new APK. Afterwards you can turn
 **Wireless debugging** off to save battery.
 
 Tip: to open Buddy with a button, go to **Settings → Advanced features → Customize
-buttons** on the watch and set **Double press** of the Home key to open AI Buddy.
+keys** on the watch and set **Double press** of the Home key to open AI Buddy.
 
 On the watch Buddy can answer questions, search the web, set alarms and timers, open apps
 and make calls. Gmail isn't available on the watch yet.
