@@ -41,7 +41,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
-import com.aibuddy.assistant.tools.Gmail
+import com.aibuddy.assistant.tools.GoogleApi
 import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.launch
 
@@ -54,9 +54,9 @@ class SettingsActivity : ComponentActivity() {
             try {
                 val auth = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data)
                 prefs.gmailConnected = auth.accessToken != null
-                gmailStatus = if (prefs.gmailConnected) "Gmail connected ✓" else "Gmail was not connected."
+                gmailStatus = if (prefs.gmailConnected) "Google connected ✓" else "Google was not connected."
             } catch (e: Exception) {
-                gmailStatus = "Gmail sign-in failed: ${e.message}"
+                gmailStatus = "Google sign-in failed: ${e.message}"
             }
         }
 
@@ -66,7 +66,7 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        gmailStatus = if (prefs.gmailConnected) "Gmail connected ✓" else ""
+        gmailStatus = if (prefs.gmailConnected || !prefs.googleRefreshToken.isNullOrBlank()) "Google connected ✓" else ""
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(background = Color.Black, surface = Color.Black)) {
                 SettingsScreen()
@@ -78,16 +78,16 @@ class SettingsActivity : ComponentActivity() {
         gmailStatus = "Connecting…"
         lifecycleScope.launch {
             try {
-                val result = Gmail.authorize(this@SettingsActivity)
+                val result = GoogleApi.authorizeWithPlayServices(this@SettingsActivity)
                 val pending = result.pendingIntent
                 if (result.hasResolution() && pending != null) {
                     gmailConsent.launch(IntentSenderRequest.Builder(pending.intentSender).build())
                 } else {
                     prefs.gmailConnected = true
-                    gmailStatus = "Gmail connected ✓"
+                    gmailStatus = "Google connected ✓"
                 }
             } catch (e: Exception) {
-                gmailStatus = "Gmail sign-in failed: ${e.message}. See the setup guide (Gmail section)."
+                gmailStatus = "Google sign-in failed: ${e.message}. See the setup guide (Google section)."
             }
         }
     }
@@ -162,10 +162,10 @@ class SettingsActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Section("Email")
-            Button(onClick = { connectGmail() }) { Text("Connect Gmail") }
+            Section("Google: Gmail, Calendar, to-do list")
+            Button(onClick = { connectGmail() }) { Text("Connect Google") }
             if (gmailStatus.isNotEmpty()) Hint(gmailStatus)
-            Hint("Buddy can only read your email, never send or delete. Needs a one-time Google setup, see the guide.")
+            Hint("Buddy can read (never send or delete) email, and manage your calendar events and Google Tasks to-do list. Needs a one-time Google setup, see the guide.")
 
             Section("Permissions")
             Button(onClick = {

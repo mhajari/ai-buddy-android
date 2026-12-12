@@ -43,6 +43,19 @@ class Prefs(context: Context) {
         get() = prefs.getString("language", "") ?: ""
         set(value) = prefs.edit().putString("language", value.trim()).apply()
 
+    /** From the one-time PC Google sign-in (tools/google_signin.ps1), sent over ADB. */
+    var googleClientId: String?
+        get() = prefs.getString("google_client_id", null)
+        set(value) = prefs.edit().putString("google_client_id", value).apply()
+
+    var googleClientSecret: String?
+        get() = prefs.getString("google_client_secret", null)
+        set(value) = prefs.edit().putString("google_client_secret", value).apply()
+
+    var googleRefreshToken: String?
+        get() = prefs.getString("google_refresh_token", null)
+        set(value) = prefs.edit().putString("google_refresh_token", value).apply()
+
     var gmailAccount: String?
         get() = prefs.getString("gmail_account", null)
         set(value) = prefs.edit().putString("gmail_account", value).apply()

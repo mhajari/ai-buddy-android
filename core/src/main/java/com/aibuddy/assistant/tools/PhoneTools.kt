@@ -38,6 +38,8 @@ class PhoneTools(
     private val str = mapOf("type" to "string")
     private val int = mapOf("type" to "integer")
 
+    private val google = GoogleTools(activity)
+
     override val tools = listOf(
         ToolSpec("get_current_time", "Get the current local date, time and weekday.", emptyMap()),
         ToolSpec(
@@ -68,10 +70,6 @@ class PhoneTools(
             mapOf("query" to str, "max_results" to int),
         ),
         ToolSpec(
-            "calendar_events", "List calendar events from now until the given number of days ahead (1 = today and tomorrow morning).",
-            mapOf("days_ahead" to int),
-        ),
-        ToolSpec(
             "navigate", "Start Google Maps navigation or show a place on the map.",
             mapOf("destination" to str), listOf("destination"),
         ),
@@ -84,7 +82,7 @@ class PhoneTools(
             mapOf("on" to mapOf("type" to "boolean")), listOf("on"),
         ),
         ToolSpec("open_website", "Open a web page in the browser.", mapOf("url" to str), listOf("url")),
-    )
+    ) + google.tools
 
     override suspend fun execute(name: String, input: Map<String, Any?>): ToolOutcome = when (name) {
         "get_current_time" -> ToolOutcome(
@@ -109,7 +107,9 @@ class PhoneTools(
         "call" -> call(input.s("contact_or_number"))
         "send_text" -> sendText(input.s("contact_or_number"), input.s("message"))
         "check_email" -> checkEmail(input.s("query").ifEmpty { "in:inbox is:unread" }, input.i("max_results", 5))
-        "calendar_events" -> calendar(input.i("days_ahead", 1))
+        "list_events" -> google.listEvents(input.i("days_ahead", 1), input.s("query"))?.let { ToolOutcome(it) }
+            ?: calendar(input.i("days_ahead", 1))
+        in google.names -> google.execute(name, input)
         "navigate" -> start(
             Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(input.s("destination")))),
             "Navigation started.",
@@ -241,7 +241,8 @@ class PhoneTools(
         } catch (e: Exception) {
             return ToolOutcome("Couldn't read Gmail: ${e.message}", isError = true)
         } ?: return ToolOutcome(
-            "Gmail isn't connected yet. Tell the user to tap the gear icon and press Connect Gmail.",
+            "Gmail isn't connected yet. Tell the user to run the one-time Google sign-in from the README " +
+                "(on the phone they can also tap Connect Google in settings).",
             isError = true,
         )
         if (emails.isEmpty()) return ToolOutcome("No emails match \"$query\".")

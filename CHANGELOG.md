@@ -5,6 +5,15 @@
 ### Added
 - Answer quality setting (Quick, Balanced, Best). Best is the default: deeper thinking
   and web checks for the best answer (#12)
+- Google Calendar: add, list, move and delete events with reminders (#13)
+- To-do list in Google Tasks: add, list, complete and remove items (#13)
+- One-time Google sign-in from the PC (`tools/google_signin.ps1`), sent over ADB, so
+  Calendar, Tasks and Gmail work on the watch too (#13)
+
+### Changed
+- The ADB setup screen moved to `com.aibuddy.assistant.KeySetupActivity` and works on the
+  phone as well; the old watch name still works (#13)
+- "Connect Gmail" on the phone is now "Connect Google" (Gmail, Calendar, Tasks) (#13)
 
 ## 1.1
 
