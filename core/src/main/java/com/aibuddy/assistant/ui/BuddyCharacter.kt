@@ -1,7 +1,5 @@
 package com.aibuddy.assistant.ui
 
-import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -28,9 +26,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import com.aibuddy.assistant.brain.Mood
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,6 +142,8 @@ fun BuddyCharacter(
         hop.animateTo(0f, spring(dampingRatio = 0.35f, stiffness = 300f))
     }
 
+    val textMeasurer = rememberTextMeasurer()
+
     Canvas(modifier) {
         val r = min(size.width, size.height) * 0.27f
         val bobAmp = if (mood == Mood.EXCITED) 0.14f else 0.06f
@@ -198,8 +202,8 @@ fun BuddyCharacter(
             activity == Activity.THINKING -> drawThinkingDots(cx, cy, r, spin, lightColor)
             mood == Mood.LOVE -> drawFloatingHearts(cx, cy, r, pulse)
             mood == Mood.EXCITED -> drawSparkles(cx, cy, r, pulse)
-            mood == Mood.SLEEPY -> drawLetters(cx, cy, r, pulse, "z", Color(0xFFB8C4D6))
-            mood == Mood.CONFUSED -> drawLetters(cx, cy, r, pulse, "?", Color(0xFFD8C6FF))
+            mood == Mood.SLEEPY -> drawLetters(textMeasurer, cx, cy, r, pulse, "z", Color(0xFFB8C4D6))
+            mood == Mood.CONFUSED -> drawLetters(textMeasurer, cx, cy, r, pulse, "?", Color(0xFFD8C6FF))
             else -> Unit
         }
     }
@@ -460,17 +464,21 @@ private fun DrawScope.drawSparkles(cx: Float, cy: Float, r: Float, t: Float) {
     }
 }
 
-private fun DrawScope.drawLetters(cx: Float, cy: Float, r: Float, t: Float, letter: String, color: Color) {
-    val paint = Paint().apply {
-        isAntiAlias = true
-        typeface = Typeface.DEFAULT_BOLD
-    }
+private fun DrawScope.drawLetters(
+    measurer: TextMeasurer, cx: Float, cy: Float, r: Float, t: Float, letter: String, color: Color,
+) {
     for (i in 0 until 2) {
         val k = (t + i * 0.5f) % 1f
-        paint.textSize = r * (0.22f + k * 0.12f)
-        paint.color = color.copy(alpha = 1f - k).toArgb()
-        drawContext.canvas.nativeCanvas.drawText(
-            letter, cx + r * (0.85f + k * 0.35f), cy - r * (0.85f + k * 0.5f), paint,
+        val style = TextStyle(
+            color = color.copy(alpha = 1f - k),
+            fontSize = (r * (0.22f + k * 0.12f) / fontScale / density).sp,
+            fontWeight = FontWeight.Bold,
+        )
+        val layout = measurer.measure(letter, style)
+        // Same spot as before: x is the left edge, y is the text baseline.
+        drawText(
+            layout,
+            topLeft = Offset(cx + r * (0.85f + k * 0.35f), cy - r * (0.85f + k * 0.5f) - layout.firstBaseline),
         )
     }
 }

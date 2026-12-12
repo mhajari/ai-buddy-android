@@ -61,7 +61,7 @@ data class Reply(val text: String, val mood: Mood)
 
 /**
  * Talks to Claude and runs the tool loop. Pure JVM code (no Android imports),
- * so it can be unit-tested off-device.
+ * so it can be unit-tested off-device and is shared with the Windows desktop app.
  */
 class AssistantBrain(
     private val apiKeyProvider: () -> String?,
@@ -70,6 +70,8 @@ class AssistantBrain(
     /** "quick", "balanced" or "best" (see [Quality]). */
     private val qualityProvider: () -> String = { Quality.BEST.id },
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Who Buddy is and what it can do. The desktop app passes its own version. */
+    private val systemPrompt: String = SYSTEM_PROMPT,
 ) {
     private val history = mutableListOf<MessageParam>()
     private var lastActivity = 0L
@@ -107,7 +109,7 @@ class AssistantBrain(
                 val params = MessageCreateParams.builder()
                     .model(modelProvider())
                     .maxTokens(quality.maxTokens)
-                    .system(SYSTEM_PROMPT + quality.promptSuffix)
+                    .system(systemPrompt + quality.promptSuffix)
                     .cacheControl(CacheControlEphemeral.builder().build())
                     .outputConfig(OutputConfig.builder().effort(quality.effort).build())
                     .messages(synchronized(history) { history.toList() })
