@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "AI Buddy"
-include(":app")
+include(":core", ":app", ":wear")
