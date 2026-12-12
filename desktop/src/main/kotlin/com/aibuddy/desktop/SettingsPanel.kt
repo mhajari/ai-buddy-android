@@ -77,7 +77,7 @@ fun SettingsPanel(
     }
 
     Box(
-        Modifier.fillMaxSize().background(Color(0xF2000000)).clickable(enabled = false) {},
+        Modifier.fillMaxSize().background(Color.Black).clickable(enabled = false) {},
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
