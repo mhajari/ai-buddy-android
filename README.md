@@ -57,6 +57,11 @@ a cent or two with the default model, less with Sonnet or Haiku).
 You can switch the brain to Sonnet 5.5 (faster, cheaper) or Haiku 5.5 (fastest, cheapest)
 on the same screen.
 
+**Answer quality** (settings, on phone and watch): **Best** is the default. Claude thinks the
+question through and checks the web for current facts before answering. It is slower and
+uses a bit more credit. **Quick** is best for simple things like timers. A Claude.ai
+subscription can't be used by apps, so Buddy always uses your API key.
+
 ## 3. Use your phone less (optional)
 
 In settings:

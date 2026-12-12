@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2 (unreleased)
+
+### Added
+- Answer quality setting (Quick, Balanced, Best). Best is the default: deeper thinking
+  and web checks for the best answer (#12)
+
 ## 1.1
 
 ### Added
