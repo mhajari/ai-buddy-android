@@ -1,6 +1,18 @@
 # Changelog
 
-## 1.0 (unreleased)
+## 1.1
+
+### Added
+- Standalone Wear OS watch app (`AI-Buddy-Watch.apk`) for Galaxy Watch4 and newer:
+  round-screen Buddy, tap to talk, long-press for settings, spoken replies (#10)
+- API key setup on the watch from a computer over ADB (#10)
+- CI builds, signs and releases the watch APK next to the phone APK (#10)
+
+### Changed
+- Shared code moved into a `core` module; listen, think and speak logic now lives in
+  `BuddySession`, used by both apps (#10)
+
+## 1.0
 
 ### Added
 - Black full-screen app with a cute, 3D-looking animated character (#2)

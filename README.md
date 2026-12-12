@@ -33,7 +33,7 @@ how bouncy it is.
 
 ## 1. Install the app on your phone
 
-Every change to this repository builds a new APK automatically on GitHub.
+Every change to this repository builds new APKs automatically on GitHub (phone and watch).
 
 1. On your phone, open this repository on github.com (signed in), go to **Releases**, open
    the newest **AI Buddy build**, and tap **AI-Buddy.apk** to download it.
@@ -87,11 +87,57 @@ free Google Cloud account; nothing is shared with anyone else.
 
 Buddy only gets read-only access: it can't send, delete or change emails.
 
+## 5. AI Buddy on your Galaxy Watch (optional)
+
+There is also a standalone watch app (`AI-Buddy-Watch.apk`) for Wear OS watches such as the
+Galaxy Watch6 4G. With its own LTE it works without your phone nearby. Tap Buddy to talk,
+long-press Buddy for settings.
+
+Watches can't install apps from a browser, so you install it once from a computer over
+Wi-Fi. It takes about 15 minutes the first time.
+
+**On the watch**
+1. **Settings → About watch → Software information**, tap **Software version** 5 times
+   until it says developer mode is on.
+2. **Settings → Developer options**: turn on **ADB debugging** and **Wireless debugging**
+   (allow when asked). Keep the watch on the same Wi-Fi as the computer.
+3. Tap **Wireless debugging → Pair new device**. Leave this screen open: it shows a
+   pairing code and an address like `192.168.1.23:41234`.
+
+**On the computer** (Windows, Mac or Linux)
+1. Download Google's **SDK Platform-Tools** from
+   [developer.android.com/tools/releases/platform-tools](https://developer.android.com/tools/releases/platform-tools)
+   and unzip it. Open a terminal (Windows: PowerShell) in the unzipped `platform-tools`
+   folder. On Windows, type `.\adb` wherever these steps say `adb`.
+2. Download `AI-Buddy-Watch.apk` from the newest release into that same folder.
+3. Pair, using the address and code from the pairing screen:
+   `adb pair 192.168.1.23:41234 123456`
+4. Connect, using the address shown on the main **Wireless debugging** screen (its port
+   is different from the pairing one):
+   `adb connect 192.168.1.23:37000`
+5. Install: `adb install AI-Buddy-Watch.apk`
+6. Give it your Claude API key (no typing on the tiny keyboard):
+   `adb shell am start -n com.aibuddy.assistant/com.aibuddy.assistant.wear.KeySetupActivity --es api_key "sk-ant-YOUR-KEY"`
+   The watch shows "Buddy is ready!".
+7. Open **AI Buddy** from the watch's app list, tap Buddy and allow the microphone.
+
+To update later, repeat steps 4 and 5 with the new APK. Afterwards you can turn
+**Wireless debugging** off to save battery.
+
+Tip: to open Buddy with a button, go to **Settings → Advanced features → Customize
+buttons** on the watch and set **Double press** of the Home key to open AI Buddy.
+
+On the watch Buddy can answer questions, search the web, set alarms and timers, open apps
+and make calls. Gmail isn't available on the watch yet.
+
 ---
 
 ## For developers
 
-- Kotlin + Jetpack Compose, minSdk 26, targetSdk 35.
+- Kotlin + Jetpack Compose. Modules: `core` (shared library), `app` (phone, minSdk 26),
+  `wear` (Wear OS watch, minSdk 30).
+- `BuddySession.kt` (core): the listen, think and speak loop and the character state,
+  shared by the phone and watch screens.
 - `brain/AssistantBrain.kt`: Claude (official `anthropic-java` SDK) with a manual tool
   loop, server-side web search, low effort for quick spoken replies, and mood tags.
   Pure JVM, unit-tested in `app/src/test`.
