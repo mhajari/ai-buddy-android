@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Lets a computer send settings over ADB. Only the ADB shell holds the DUMP
+             permission, so other apps on the device can't open this screen. -->
+        <activity
+            android:name="com.aibuddy.assistant.KeySetupActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
+</manifest>

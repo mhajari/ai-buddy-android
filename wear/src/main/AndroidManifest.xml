@@ -55,8 +55,7 @@
 
         <activity android:name=".WearSettingsActivity" android:exported="false" />
 
-        <!-- Lets a computer set the API key over ADB. Only the ADB shell holds the DUMP
-             permission, so other apps on the watch can't open this screen. -->
+        <!-- Old name of the ADB setup screen, kept so earlier commands still work. -->
         <activity
             android:name=".KeySetupActivity"
             android:exported="true"
